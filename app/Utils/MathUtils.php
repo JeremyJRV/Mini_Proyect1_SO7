@@ -4,20 +4,29 @@ namespace App\Utils;
 
 class MathUtils
 {
-    // P1 y P7: Media y Desviación
+    // P1 y P7: Media, Desviación, Min y Max
     public static function calcularEstadisticas(array $nums)
     {
         $n = count($nums);
+        if ($n === 0) return null;
+
         $suma = array_sum($nums);
         $media = $suma / $n;
+        
         $varianza = 0;
         foreach ($nums as $num) {
             $varianza += pow($num - $media, 2);
         }
+        
+        // Aplicamos n-1 para la desviación estándar muestral según la fórmula del PDF
+        $desviacion = $n > 1 ? sqrt($varianza / ($n - 1)) : 0;
+
         return [
             'suma' => $suma,
             'media' => $media,
-            'desviacion' => sqrt($varianza / $n)
+            'desviacion' => $desviacion,
+            'min' => min($nums),
+            'max' => max($nums)
         ];
     }
 
@@ -54,16 +63,43 @@ class MathUtils
         return ['pares' => $pares, 'impares' => $impares];
     }
 
-    // P5: Categoría de Edad
+    // P5: Categoría de Edad Exacta
     public static function clasificarEdad($edad)
     {
-        if ($edad <= 12) return "Niño";
-        if ($edad <= 17) return "Adolescente";
-        if ($edad <= 29) return "Joven";
-        if ($edad <= 59) return "Adulto";
-        return "Adulto Mayor";
+        if ($edad >= 0 && $edad <= 12) return "Niño";
+        if ($edad >= 13 && $edad <= 17) return "Adolescente";
+        if ($edad >= 18 && $edad <= 64) return "Adulto";
+        if ($edad >= 65) return "Adulto Mayor";
+        return "Edad no válida";
     }
 
+    // P5: Analizar arreglo de edades, clasificar y buscar repetidas
+    public static function analizarEdades(array $edades)
+    {
+        $categorias = ['Niño' => 0, 'Adolescente' => 0, 'Adulto' => 0, 'Adulto Mayor' => 0];
+        $detalle = [];
+        
+        // Contar cuántas veces se repite exactamente la misma edad
+        $conteoEdades = array_count_values($edades);
+        $repetidas = array_filter($conteoEdades, function($cant) { 
+            return $cant > 1; 
+        });
+
+        foreach ($edades as $edad) {
+            $cat = self::clasificarEdad($edad);
+            if (isset($categorias[$cat])) {
+                $categorias[$cat]++;
+            }
+            $detalle[] = ['edad' => $edad, 'categoria' => $cat];
+        }
+
+        return [
+            'detalle' => $detalle,
+            'categorias' => $categorias,
+            'repetidas' => $repetidas
+        ];
+    }
+    
     // P6: Presupuesto Hospitalario
     public static function calcularPresupuestoHospital(float $monto)
     {

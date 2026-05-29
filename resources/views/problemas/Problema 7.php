@@ -7,37 +7,84 @@ use App\Utils\MathUtils;
 use App\Utils\SecurityUtils;
 use App\Utils\NavigationUtils;
 
+$paso = 1;
+$cantidadNotas = 0;
 $resultado = null;
+$errores = [];
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $notas = [];
-    for($i=1; $i<=5; $i++) { 
-        $notas[] = SecurityUtils::sanitize($_POST["nota$i"]); 
+    if (isset($_POST['cantidad_notas'])) {
+        $cantidadNotas = (int)SecurityUtils::sanitize($_POST['cantidad_notas']);
+        if ($cantidadNotas > 0) $paso = 2;
+    } 
+    elseif (isset($_POST['notas'])) {
+        $notasRecibidas = $_POST['notas'];
+        $notasSanitizadas = [];
+        $cantidadNotas = count($notasRecibidas);
+        
+        foreach ($notasRecibidas as $nota) {
+            $val = SecurityUtils::sanitize($nota);
+            
+            // NUEVO: Validación estricta de nota real (0 a 100)
+            if (!SecurityUtils::validateRango($val, 0, 100)) {
+                $errores[] = "La nota ingresada ($val) no es válida. Debe estar entre 0 y 100.";
+            } else {
+                $notasSanitizadas[] = (float)$val;
+            }
+        }
+        
+        if (empty($errores)) {
+            $resultado = MathUtils::calcularEstadisticas($notasSanitizadas);
+            $paso = 3; 
+        } else {
+            $paso = 2; // Lo devolvemos al formulario si hay error
+        }
     }
-    $resultado = MathUtils::calcularEstadisticas($notas);
 }
 
 include __DIR__ . '/../components/header.php';
 ?>
-<div class="card p-4">
-    <h3>P7: Calculadora de Notas Estudiantiles</h3>
-    <p class="text-muted">Ingrese las 5 notas finales para obtener el promedio y la desviación del grupo.</p>
-    <form method="POST" class="row g-2">
-        <?php for($i=1; $i<=5; $i++): ?>
-            <div class="col">
-                <input type="number" step="any" name="nota<?php echo $i; ?>" class="form-control" placeholder="Nota <?php echo $i; ?>" required>
-            </div>
-        <?php endfor; ?>
-        <div class="col-12">
-            <button type="submit" class="btn btn-primary w-100">Procesar Notas</button>
-        </div>
-    </form>
+<div class="card p-4 shadow-sm">
+    <h3>P7: Calculadora Dinámica de Notas</h3>
 
-    <?php if($resultado): ?>
-        <div class="alert alert-success mt-3">
-            <strong>Promedio del Grupo:</strong> <?php echo number_format($resultado['media'], 2); ?><br>
-            <strong>Desviación Estándar:</strong> <?php echo number_format($resultado['desviacion'], 2); ?>
+    <?php if (!empty($errores)): ?>
+        <div class="alert alert-danger">
+            <ul class="mb-0"><?php foreach($errores as $error) echo "<li>$error</li>"; ?></ul>
         </div>
     <?php endif; ?>
+
+    <?php if ($paso === 1): ?>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">¿Cuántas notas desea ingresar?</label>
+                <input type="number" name="cantidad_notas" class="form-control" min="1" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Siguiente</button>
+        </form>
+
+    <?php elseif ($paso === 2): ?>
+        <form method="POST" class="row g-3">
+            <p>Ingrese las <?php echo $cantidadNotas; ?> notas (Valores de 0 a 100):</p>
+            <?php for($i = 1; $i <= $cantidadNotas; $i++): ?>
+                <div class="col-md-2 col-sm-4">
+                    <input type="number" step="any" name="notas[]" class="form-control" placeholder="Nota <?php echo $i; ?>" required>
+                </div>
+            <?php endfor; ?>
+            <div class="col-12"><button type="submit" class="btn btn-success mt-3">Calcular Resultados</button></div>
+        </form>
+
+    <?php elseif ($paso === 3 && $resultado): ?>
+        <div class="alert alert-success mt-3">
+            <div class="row text-center">
+                <div class="col-md-3"><strong>Promedio:</strong><br><?php echo number_format($resultado['media'], 2); ?></div>
+                <div class="col-md-3"><strong>Desviación:</strong><br><?php echo number_format($resultado['desviacion'], 2); ?></div>
+                <div class="col-md-3"><strong>Mínima:</strong><br><?php echo number_format($resultado['min'], 2); ?></div>
+                <div class="col-md-3"><strong>Máxima:</strong><br><?php echo number_format($resultado['max'], 2); ?></div>
+            </div>
+        </div>
+        <a href="Problema 7.php" class="btn btn-outline-primary mt-3">Calcular nuevas notas</a>
+    <?php endif; ?>
+
     <?php echo NavigationUtils::btnVolver(); ?>
 </div>
 <?php include __DIR__ . '/../components/footer.php'; ?>

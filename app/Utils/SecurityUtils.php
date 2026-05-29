@@ -17,4 +17,12 @@ class SecurityUtils {
     public static function validateNumber($value) {
         return is_numeric($value) && $value >= 0;
     }
+
+    /**
+     * Valida que un número esté dentro de un rango permitido (Ej: 0 a 100)
+     */
+    public static function validateRango($value, $min, $max) {
+        if (!is_numeric($value)) return false;
+        return ($value >= $min && $value <= $max);
+    }
 }
