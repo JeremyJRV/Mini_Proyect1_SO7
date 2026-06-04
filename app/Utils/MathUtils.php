@@ -110,20 +110,20 @@ class MathUtils
         ];
     }
 
-    // P8: Estaciones
-    public static function obtenerEstacion($mes)
+       // P8: Estación por fecha exacta según tabla del documento
+    // Verano:    21 dic – 20 mar
+    // Otoño:     21 mar – 21 jun
+    // Invierno:  22 jun – 22 sep
+    // Primavera: 23 sep – 20 dic
+    public static function obtenerEstacionPorFecha(int $dia, int $mes): string
     {
-        $mes = strtolower($mes);
-        $estaciones = [
-            'invierno' => ['diciembre', 'enero', 'febrero'],
-            'primavera' => ['marzo', 'abril', 'mayo'],
-            'verano' => ['junio', 'julio', 'agosto'],
-            'otoño' => ['septiembre', 'octubre', 'noviembre']
-        ];
-        foreach ($estaciones as $estacion => $meses) {
-            if (in_array($mes, $meses)) return ucfirst($estacion);
-        }
-        return "Mes no válido";
+        // Convertimos a número comparable: mes*100 + dia (ej: 15 mar = 315)
+        $mmdd = $mes * 100 + $dia;
+ 
+        if ($mmdd >= 1221 || $mmdd <= 320) return 'Verano';
+        if ($mmdd >= 321  && $mmdd <= 621) return 'Otoño';
+        if ($mmdd >= 622  && $mmdd <= 922) return 'Invierno';
+        return 'Primavera';
     }
 
     // P9: Potencias

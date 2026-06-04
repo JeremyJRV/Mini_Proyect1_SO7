@@ -25,4 +25,11 @@ class SecurityUtils {
         if (!is_numeric($value)) return false;
         return ($value >= $min && $value <= $max);
     }
+
+    /**
+     * Valida que una entrada contenga solo letras y espacios
+     */
+    public static function validarSoloLetras($value) {
+        return is_string($value) && preg_match('/^[a-zA-Z\s]+$/', $value) === 1;
+    }
 }
