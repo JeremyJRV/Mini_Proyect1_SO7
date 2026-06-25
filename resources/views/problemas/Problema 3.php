@@ -1,4 +1,4 @@
-<?php
+ <?php
 require_once __DIR__ . '/../../../app/Utils/MathUtils.php';
 require_once __DIR__ . '/../../../app/Utils/SecurityUtils.php';
 require_once __DIR__ . '/../../../app/Utils/NavigationUtils.php';
